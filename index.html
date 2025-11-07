@@ -1,0 +1,565 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>A Simple, Human Website</title>
+    
+    <!-- Load Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Load Patrick Hand font -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Patrick+Hand&display=swap" rel="stylesheet">
+    
+    <style>
+        body {
+            font-family: 'Patrick Hand', sans-serif;
+            background-color: #FDFBEE; /* A nice, warm beige */
+            color: #333;
+            font-size: 1.2rem;
+            /* The entire page is a troll */
+            cursor: progress; 
+        }
+
+        /* Make the "runaway" button transition smoother */
+        .runaway-btn {
+            transition: all 0.3s ease-out;
+        }
+
+        /* Make the "do not press" button throb */
+        @keyframes throb {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+        .animate-throb {
+            animation: throb 1s infinite;
+        }
+
+        /* Modal backdrop */
+        .modal-backdrop {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: rgba(253, 251, 238, 0.7); /* Match body bg */
+            backdrop-filter: blur(2px);
+            z-index: 40;
+        }
+        
+        /* Modal dialog */
+        .modal-dialog {
+            display: none;
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            z-index: 50;
+            border: 2px solid #555;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        /* Fake progress bar */
+        .progress-bar-inner {
+            height: 100%;
+            width: 0%;
+            background-color: #60A5FA; /* blue-400 */
+            transition: width 0.1s linear;
+        }
+        
+        /* The floating, annoying box */
+        #tos-box {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            z-index: 1000;
+            transition: transform 0.5s ease-out;
+        }
+
+        /* Custom button style */
+        .btn {
+            border: 2px solid #333;
+            padding: 8px 16px;
+            border-radius: 8px;
+            background-color: #fff;
+            box-shadow: 2px 2px 0 #333;
+            transition: all 0.1s;
+            cursor: pointer; /* Override the body cursor... sometimes */
+        }
+        .btn:hover {
+            box-shadow: 1px 1px 0 #333;
+            transform: translate(1px, 1px);
+        }
+        .btn:active {
+            box-shadow: 0 0 0 #333;
+            transform: translate(2px, 2px);
+        }
+
+        /* Custom container style */
+        .container-box {
+            background-color: #ffffff;
+            border: 2px solid #333;
+            border-radius: 8px;
+            padding: 24px;
+            box-shadow: 4px 4px 0 #333;
+        }
+
+    </style>
+</head>
+<body class="min-h-screen p-4 md:p-8">
+
+    <!-- Header / Navbar -->
+    <header class="container-box mx-auto max-w-4xl p-4 flex justify-between items-center mb-8">
+        <h1 class="text-3xl font-bold">A Website.</h1>
+        <nav class="hidden sm:flex space-x-4">
+            <a href="#features" class="text-gray-600 hover:text-black">Things</a>
+            <a href="#void" class="text-gray-600 hover:text-black">Other Things</a>
+            <a href="#footer" class="text-gray-600 hover:text-black">The End</a>
+        </nav>
+        <button id="login-btn" class="btn bg-blue-200">
+            Log In (Why?)
+        </button>
+    </header>
+
+    <!-- Main Content -->
+    <main class="container mx-auto max-w-4xl space-y-12">
+        
+        <!-- Hero Section -->
+        <section class="text-center container-box">
+            <h2 class="text-5xl font-bold mb-4">Hello. You are here.</h2>
+            <p class="text-xl text-gray-700 mb-8">We made this. You are looking at it. Congratulations to all of us.</p>
+            <div id="runaway-container" class="relative h-20">
+                <button id="runaway-btn" class="runaway-btn btn bg-green-200 absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 text-lg">
+                    Click for Success!
+                </button>
+            </div>
+            <p class="text-sm text-gray-500 mt-4">(You can do it. We believe in you.)</p>
+        </section>
+
+        <!-- Illogical Features Grid -->
+        <section id="features" class="grid md:grid-cols-2 gap-8">
+            
+            <!-- Feature 1: Useless Toggle -->
+            <div class="container-box">
+                <h3 class="text-2xl font-semibold mb-4">Settings</h3>
+                <p class="text-gray-700 mb-6">Fine-tune your experience for optimal... experience.</p>
+                <div class="flex items-center justify-between bg-gray-100 p-4 rounded-lg border-2 border-gray-300">
+                    <span class="text-lg font-medium">Enable Gravity (BETA)</span>
+                    <label class="relative inline-flex items-center cursor-pointer">
+                        <input type="checkbox" id="gravity-toggle" class="sr-only peer" checked>
+                        <div class="w-14 h-8 bg-gray-400 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-1 after:left-1 after:bg-white after:border-gray-300 after:border after:rounded-full after:h-6 after:w-6 after:transition-all peer-checked:bg-blue-400"></div>
+                    </label>
+                </div>
+                <p class="mt-4 text-center text-gray-500">
+                    Status: <span id="gravity-status" class="font-semibold">Probably On</span>
+                </p>
+            </div>
+
+            <!-- Feature 2: Pointless Slider -->
+            <div class="container-box">
+                <h3 class="text-2xl font-semibold mb-4">Mood</h3>
+                <p class="text-gray-700 mb-6">Please adjust your existential dread to a comfortable level.</p>
+                <div class="bg-gray-100 p-4 rounded-lg border-2 border-gray-300">
+                    <label for="dread-slider" class="block text-lg font-medium mb-2">Dread Level: <span id="slider-value" class="font-bold">50%</span></label>
+                    <input id="dread-slider" type="range" min="0" max="100" value="50" class="w-full h-2 bg-gray-300 rounded-lg appearance-none cursor-pointer">
+                </div>
+                <p class="mt-4 text-center text-gray-500">
+                    (This is binding.)
+                </p>
+            </div>
+
+            <!-- NEW Feature: Pet the Website -->
+            <div class="container-box text-center">
+                <h3 class="text-2xl font-semibold mb-4">Pet the Website</h3>
+                <p class="text-gray-700 mb-6">It's been a long day. Go on.</p>
+                <div id="pet-box" class="h-32 bg-yellow-100 border-2 border-dashed border-yellow-400 rounded-lg flex items-center justify-center text-gray-500 text-lg" style="cursor: cell;">
+                    [ Pet Here ]
+                </div>
+            </div>
+
+            <!-- NEW Feature: Cat Advice -->
+            <div class="container-box text-center">
+                <h3 class="text-2xl font-semibold mb-4">Ask Our Cat</h3>
+                <p class="text-gray-700 mb-6">He is very wise. Click for his thoughts.</p>
+                <button id="cat-btn" class="btn bg-orange-200">Get Advice</button>
+                <div id="cat-advice" class="mt-4 h-12 text-lg font-medium text-orange-800"></div>
+            </div>
+
+            <!-- Feature 3: The Big Red Button -->
+            <div class="container-box md:col-span-2 text-center">
+                <h3 class="text-2xl font-semibold mb-4 text-red-600">A Button</h3>
+                <p class="text-gray-700 mb-6">This button is here. It is red. You know what to do. Or what not to do. The choice is a burden, isn't it?</p>
+                <button id="danger-btn" class="btn bg-red-300 border-red-500 text-red-800 font-bold py-4 px-10 text-xl animate-throb" style="box-shadow: 4px 4px 0 #dc2626;">
+                    Probably Don't Press
+                </button>
+            </div>
+
+            <!-- NEW Feature: Scream into the Void -->
+            <div id="void" class="container-box md:col-span-2">
+                <h3 class="text-2xl font-semibold mb-4">Scream into the Void</h3>
+                <p class="text-gray-700 mb-6">Type your frustrations and release them. We promise not to read them. Or maybe we will. Who knows?</p>
+                <textarea id="void-text" class="w-full h-24 p-2 border-2 border-gray-400 rounded-lg text-lg" placeholder="AAAAAARRRGGGHHH..." style="font-family: 'Patrick Hand', sans-serif;"></textarea>
+                <button id="void-submit" class="btn bg-gray-700 text-white mt-4">Release to Void</button>
+                <p id="void-status" class="text-center text-gray-500 mt-3 h-6"></p>
+            </div>
+
+            <!-- NEW Feature: Download More RAM -->
+            <div class="container-box md:col-span-2">
+                <h3 class="text-2xl font-semibold mb-4">Site Utilities</h3>
+                <p class="text-gray-700 mb-6">Your computer seems slow. You should fix that.</p>
+                <button id="ram-btn" class="btn bg-purple-200">
+                    Download More RAM (Free!)
+                </button>
+                <p class="text-sm text-gray-500 mt-2">(This is 100% legitimate and safe)</p>
+            </div>
+
+            <!-- Feature 4: Fake Progress -->
+            <div class="container-box md:col-span-2">
+                <h3 class="text-2xl font-semibold mb-4">Your "File"</h3>
+                <p class="text-gray-700 mb-6">We are compiling your permanent internet record. Please hold.</p>
+                <div class="w-full bg-gray-200 rounded-lg h-6 border-2 border-gray-300 overflow-hidden">
+                    <div id="progress-bar" class="progress-bar-inner"></div>
+                </div>
+                <p id="progress-text" class="text-center text-gray-500 mt-3">Thinking about starting...</p>
+            </div>
+
+            <!-- NEW Feature: Mystery Switch -->
+            <div class="container-box">
+                <h3 class="text-2xl font-semibold mb-4">A Switch</h3>
+                <p class="text-gray-700 mb-6">What does it do? Who knows. It just feels... important.</p>
+                <div class="flex items-center justify-center bg-gray-100 p-4 rounded-lg border-2 border-gray-300">
+                    <label class="relative inline-flex items-center cursor-pointer">
+                        <input type="checkbox" id="mystery-switch" class="sr-only peer">
+                        <div class="w-14 h-8 bg-gray-400 rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-1 after:left-1 after:bg-white after:border-gray-300 after:border after:rounded-full after:h-6 after:w-6 after:transition-all peer-checked:bg-purple-600"></div>
+                    </label>
+                </div>
+                <p class="mt-4 text-center text-gray-500 h-12">
+                    <span id="mystery-status" class="font-semibold text-purple-800"></span>
+                </p>
+            </div>
+
+            <!-- NEW Feature: Calm Me Down -->
+            <div class="container-box text-center">
+                <h3 class="text-2xl font-semibold mb-4">Feeling Stressed?</h3>
+                <p class="text-gray-700 mb-6">Don't worry. Just click this button. It will help.</p>
+                <button id="calm-btn" class="btn bg-green-200">
+                    Calm Me Down
+                </button>
+            </div>
+
+            <!-- NEW Feature: Waiting List -->
+            <div class="container-box md:col-span-2">
+                <h3 class="text-2xl font-semibold mb-4">Join "The Thing"</h3>
+                <p class="text-gray-700 mb-6">You're going to want to be on this list. Trust us. Big things are coming.</p>
+                <form id="waitlist-form" class="flex flex-col sm:flex-row gap-2">
+                    <input type="email" id="waitlist-email" placeholder="your_email@domain.com" class="flex-grow p-2 border-2 border-gray-400 rounded-lg text-lg" style="font-family: 'Patrick Hand', sans-serif;">
+                    <button type="submit" class="btn bg-yellow-200">Sign Up!</button>
+                </form>
+                <p id="waitlist-status" class="text-center text-gray-700 font-bold mt-4 h-6"></p>
+            </div>
+
+        </section>
+
+    </main>
+
+    <!-- Annoying Floating "Terms of Service" Box -->
+    <div id="tos-box" class="container-box w-64 p-3 bg-white transform">
+        <h4 class="font-bold text-sm">A Friendly Reminder</h4>
+        <p class="text-xs">By being here, you agree to... something. We haven't written it yet. But you agree to it. Vehemently.</p>
+    </div>
+
+
+    <!-- Modals -->
+    
+    <!-- Backdrop -->
+    <div id="modal-backdrop" class="modal-backdrop"></div>
+
+    <!-- Login Modal -->
+    <div id="login-modal" class="modal-dialog bg-white w-11/12 max-w-sm p-6 rounded-lg">
+        <h3 class="text-2xl font-semibold mb-4">Oh.</h3>
+        <p class="text-gray-700 mb-6">You want to "Log In"? That sounds complicated. We don't have that. Here is a picture of a cat instead: >^..^<</p>
+        <button id="close-login-modal" class="btn w-full bg-blue-200">
+            Thank you
+        </button>
+    </div>
+
+    <!-- Danger Modal -->
+    <div id="danger-modal" class="modal-dialog bg-white w-11/12 max-w-sm p-6 rounded-lg">
+        <h3 class="text-2xl font-semibold mb-4 text-red-600">See?</h3>
+        <p class="text-gray-700 mb-6">That wasn't so bad, was it? A little click. A small action. The butterfly flaps its wings. Somewhere, a toaster just exploded. It's probably unrelated.</p>
+        <button id="close-danger-modal" class="btn w-full bg-red-200">
+            Oops
+        </button>
+    </div>
+
+    <!-- NEW Download RAM Modal -->
+    <div id="ram-modal" class="modal-dialog bg-white w-11/12 max-w-sm p-6 rounded-lg">
+        <h3 class="text-2xl font-semibold mb-4 text-purple-600">Downloading...</h3>
+        <p class="text-gray-700 mb-1">File: `more_ram_definitely.zip`</p>
+        <p class="text-gray-700 mb-6">Size: 42 Petabytes</p>
+        <p class="text-gray-700 mb-6">...Download failed. You don't have enough RAM to download more RAM. Sorry.</p>
+        <button id="close-ram-modal" class="btn w-full bg-purple-200">
+            Darn
+        </button>
+    </div>
+
+    <!-- NEW Panic Overlay -->
+    <div id="panic-overlay" class="hidden fixed inset-0 z-[100] justify-center items-center text-center p-4">
+        <h1 id="panic-text" class="font-bold text-white drop-shadow-lg" style="font-size: 4rem;">EVERYTHING IS FINE.</h1>
+    </div>
+
+    <!-- Footer -->
+    <footer id="footer" class="text-center text-gray-500 text-sm mt-20 pb-8">
+        <p>This website was made by a human person.</p>
+        <p>&copy; Right now. All wrongs reserved.</p>
+    </footer>
+
+
+    <script>
+        // --- Modal Control Functions ---
+        const backdrop = document.getElementById('modal-backdrop');
+        const loginModal = document.getElementById('login-modal');
+        const dangerModal = document.getElementById('danger-modal');
+        const ramModal = document.getElementById('ram-modal');
+        const panicOverlay = document.getElementById('panic-overlay');
+
+        function showModal(modalEl) {
+            backdrop.style.display = 'block';
+            modalEl.style.display = 'block';
+        }
+
+        function hideModal(modalEl) {
+            backdrop.style.display = 'none';
+            modalEl.style.display = 'none';
+        }
+
+        // --- Illogical Feature 1: Runaway Button ---
+        const runawayBtn = document.getElementById('runaway-btn');
+        const runawayContainer = document.getElementById('runaway-container');
+
+        runawayBtn.addEventListener('mouseenter', () => {
+            const containerRect = runawayContainer.getBoundingClientRect();
+            const btnRect = runawayBtn.getBoundingClientRect();
+            
+            const newTop = Math.random() * (containerRect.height - btnRect.height);
+            const newLeft = Math.random() * (containerRect.width - btnRect.width);
+
+            runawayBtn.style.position = 'absolute';
+            runawayBtn.style.left = `${newLeft}px`;
+            runawayBtn.style.top = `${newTop}px`;
+        });
+        
+        runawayContainer.addEventListener('mouseleave', () => {
+             runawayBtn.style.left = '50%';
+             runawayBtn.style.top = '50%';
+             runawayBtn.style.transform = 'translate(-50%, -50%)';
+        });
+
+
+        // --- Illogical Feature 2: Useless Toggle ---
+        const gravityToggle = document.getElementById('gravity-toggle');
+        const gravityStatus = document.getElementById('gravity-status');
+        
+        gravityToggle.addEventListener('change', () => {
+            if (gravityToggle.checked) {
+                gravityStatus.textContent = "Probably On";
+            } else {
+                gravityStatus.textContent = "Probably Off...? Oh dear.";
+                // Let's add a "feature"
+                document.body.style.transition = "transform 1s";
+                document.body.style.transform = "rotate(0.5deg) translateY(-10px)";
+            }
+        });
+
+        // --- Illogical Feature 3: Pointless Slider ---
+        const dreadSlider = document.getElementById('dread-slider');
+        const sliderValue = document.getElementById('slider-value');
+        
+        dreadSlider.addEventListener('input', (e) => {
+            sliderValue.textContent = `${e.target.value}%`;
+            // The dread makes the page... dread...
+            document.body.style.opacity = 1 - (e.target.value / 200);
+        });
+
+        // --- Illogical Feature 4: Big Red Button ---
+        const dangerBtn = document.getElementById('danger-btn');
+        dangerBtn.addEventListener('click', () => showModal(dangerModal));
+        document.getElementById('close-danger-modal').addEventListener('click', () => hideModal(dangerModal));
+
+
+        // --- Illogical Feature 5: Fake Progress Bar ---
+        const progressBar = document.getElementById('progress-bar');
+        const progressText = document.getElementById('progress-text');
+        const progressMessages = [
+            "Reticulating splines...",
+            "Polishing the algorithm...",
+            "Downloading your memories...",
+            "Calibrating the hamsters...",
+            "Engaging the nonsense-o-tron...",
+            "Almost there... (no, not really)",
+            "Rounding up the pixels...",
+            "Watering the server plants...",
+            "Done! (Just kidding, starting over)"
+        ];
+        let progress = 0;
+        
+        setInterval(() => {
+            progress += Math.random() * 3;
+            if (progress >= 100) {
+                progress = 0;
+                progressText.textContent = "Done! (Just kidding, starting over)";
+            } else if (Math.random() > 0.8) {
+                progressText.textContent = progressMessages[Math.floor(Math.random() * progressMessages.length)];
+            }
+            progressBar.style.width = `${progress}%`;
+        }, 400);
+
+        // --- NEW: Pet the Website ---
+        const petBox = document.getElementById('pet-box');
+        petBox.addEventListener('mouseenter', () => {
+            petBox.textContent = "Aww yiss. That's the spot.";
+            petBox.style.backgroundColor = '#FEF9C3'; // yellow-100
+        });
+        petBox.addEventListener('mouseleave', () => {
+            petBox.textContent = "[ Pet Here ]";
+            petBox.style.backgroundColor = '#FFFBEB'; // yellow-50
+        });
+
+        // --- NEW: Cat Advice ---
+        const catBtn = document.getElementById('cat-btn');
+        const catAdvice = document.getElementById('cat-advice');
+        const advice = [
+            "Meow.",
+            "...",
+            "Prrrr....",
+            "Nap.",
+            "Food. Now.",
+            "Stare at the wall. It knows things.",
+            "*knocks your glass off the table*"
+        ];
+        catBtn.addEventListener('click', () => {
+            catAdvice.textContent = advice[Math.floor(Math.random() * advice.length)];
+        });
+
+        // --- NEW: Mystery Switch ---
+        const mysterySwitch = document.getElementById('mystery-switch');
+        const mysteryStatus = document.getElementById('mystery-status');
+        const mysteryMessages = [
+            "The llamas have been notified.",
+            "Did you hear that?",
+            "Engaging... something.",
+            "The toaster is now online.",
+            "Please stop.",
+            "A pigeon has been dispatched.",
+            "ERROR: Unknown... success?",
+            "The light in your fridge just turned off."
+        ];
+        mysterySwitch.addEventListener('change', () => {
+            if (mysterySwitch.checked) {
+                mysteryStatus.textContent = mysteryMessages[Math.floor(Math.random() * mysteryMessages.length)];
+            } else {
+                mysteryStatus.textContent = ""; // It's a mystery again
+            }
+        });
+
+        // --- NEW: Calm Me Down Button ---
+        const calmBtn = document.getElementById('calm-btn');
+        const panicText = document.getElementById('panic-text');
+        const panicMessages = [
+            "CALM DOWN!",
+            "RELAX!",
+            "IT'S OKAY!",
+            "BREATHE!",
+            "SERENITY NOW!",
+            "CHILL!"
+        ];
+        
+        calmBtn.addEventListener('click', () => {
+            // Pick a message and color
+            panicText.textContent = panicMessages[Math.floor(Math.random() * panicMessages.length)];
+            const randomColor = `hsl(${Math.random() * 360}, 100%, 50%)`;
+            panicOverlay.style.backgroundColor = randomColor;
+
+            // Show and animate
+            panicOverlay.style.display = 'flex';
+            
+            // This is a troll, so we add/remove a class to restart the animation
+            panicOverlay.classList.add('animate-panic');
+
+            // Hide after a bit
+            setTimeout(() => {
+                panicOverlay.style.display = 'none';
+                panicOverlay.classList.remove('animate-panic');
+            }, 2000); // 2 seconds of panic
+        });
+
+        // --- NEW: Waiting List ---
+        const waitlistForm = document.getElementById('waitlist-form');
+        const waitlistEmail = document.getElementById('waitlist-email');
+        const waitlistStatus = document.getElementById('waitlist-status');
+
+        waitlistForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const email = waitlistEmail.value;
+            if (!email || !email.includes('@')) {
+                waitlistStatus.textContent = "That's not a real email, friend.";
+                return;
+            }
+
+            waitlistStatus.textContent = "Checking our records...";
+            waitlistForm.disabled = true;
+
+            setTimeout(() => {
+                const randomNumber = Math.floor(Math.random() * 5000000) + 100000;
+                waitlistStatus.textContent = `Success! You are #${randomNumber.toLocaleString()} in line.`;
+                waitlistEmail.value = "";
+                waitlistForm.disabled = false;
+            }, 1500);
+        });
+
+        // --- NEW: Scream into the Void ---
+        const voidSubmit = document.getElementById('void-submit');
+        const voidText = document.getElementById('void-text');
+        const voidStatus = document.getElementById('void-status');
+        
+        voidSubmit.addEventListener('click', () => {
+            if (voidText.value.trim() === "") {
+                voidStatus.textContent = "You must provide screaming.";
+                return;
+            }
+            voidText.disabled = true;
+            voidSubmit.disabled = true;
+            voidStatus.textContent = "Releasing...";
+            
+            setTimeout(() => {
+                voidText.style.transition = "opacity 1s";
+                voidText.style.opacity = 0;
+            }, 500);
+            
+            setTimeout(() => {
+                voidText.value = "";
+                voidText.style.opacity = 1;
+                voidText.disabled = false;
+                voidSubmit.disabled = false;
+                voidStatus.textContent = "The void has heard you. It is indifferent.";
+            }, 1500);
+        });
+
+        // --- NEW: Download RAM ---
+        document.getElementById('ram-btn').addEventListener('click', () => showModal(ramModal));
+        document.getElementById('close-ram-modal').addEventListener('click', () => hideModal(ramModal));
+
+        // --- Login Modal ---
+        document.getElementById('login-btn').addEventListener('click', () => showModal(loginModal));
+        document.getElementById('close-login-modal').addEventListener('click', () => hideModal(loginModal));
+
+        // --- Annoying Floating Box ---
+        // It just sits there. Menacingly.
+        // We could make it move, but not being able to close it is funnier.
+    </script>
+
+</body>
+</html>
